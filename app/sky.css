@@ -1,0 +1,151 @@
+:root {
+  --paper: #fbfcff;
+  --surface: #fff;
+  --soft: #e6f2ff;
+  --muted: #435773;
+  --line: #1a467329;
+  --inverse: #fff;
+  --pencil: #09559c;
+  --chrome: #f7fbfff0;
+}
+body { background: var(--paper); }
+.header.sticky-header, .header.open, .header.open nav {
+  background: var(--chrome);
+  box-shadow: 0 1px 0 var(--line);
+}
+.sky { background: linear-gradient(#85caff,#d7f1ff); }
+.sky::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(#fff1,#ffffff26 56%,transparent 78%),url(/sky.webp) center / 100% 100% no-repeat;
+}
+.sky::after { content: ""; position: absolute; inset: auto 0 0; height: 7%; background: linear-gradient(transparent, var(--paper)); z-index: 1; pointer-events: none; }
+.hero { position: relative; z-index: 1; }
+.sky-controls { z-index: 2; }
+.air { position: absolute; inset: 0; pointer-events: none; }
+.far-clouds, .near-clouds { position: absolute; inset: 0; transition: translate .85s ease-out, opacity .6s; }
+.far-clouds {
+  translate: var(--mx,0px) var(--my,0px);
+  transform: translateY(calc(.21 * var(--altitude,0px)));
+}
+.near-clouds {
+  translate: calc(-1.6 * var(--mx,0px)) calc(-1.3 * var(--my,0px));
+  transform: translateY(calc(-.17 * var(--altitude,0px)));
+}
+.air i {
+  display: block; position: absolute; aspect-ratio: 2.05; background: url(/cloud.webp) center/contain no-repeat;
+  animation: drift 27s ease-in-out infinite alternate;
+}
+.far-clouds i:nth-child(1) { width: 28%; top: 13%; left: -15%; opacity: .64; }
+.far-clouds i:nth-child(2) { width: 23%; top: 29%; right: -9%; opacity: .75; animation-delay: -18s; }
+.far-clouds i:nth-child(3) { width: 14%; top: 67%; left: 45%; opacity: .62; animation-delay: -12s; }
+.near-clouds i:nth-child(1) { width: 42%; left: -28%; bottom: 3%; }
+.near-clouds i:nth-child(2) { width: 33%; right: -18%; bottom: -1%; animation-delay: -18s; }
+.near-clouds i:nth-child(3) { width: 31%; left: 26%; bottom: -12%; animation-delay: -6s; }
+.flight-path { overflow: visible; }
+.air .flight-path {
+  width: min(18vw, 30svh); position: absolute; left: 33.5%; top: 21%;
+  color: #fff; transform: rotate(1deg) translateY(calc(.16 * var(--altitude, 0px)));
+}
+.glider {
+  filter: drop-shadow(2px 7px 4px #17488e33);
+  transform-box: fill-box; transform-origin: center; animation: glide 6s ease-in-out infinite;
+}
+.flight-trail { animation: trace 22s linear infinite; }
+
+.spark { animation: glimmer 4s infinite ease-in-out alternate; }
+.s2, .s4 { animation-delay: -2.5s; }
+.s3 { animation-delay: -1.6s; }
+@keyframes glimmer { 0%,24% { opacity: .4; transform: scale(.66); } 80%,100% { opacity: 1; transform: scale(1); } }
+@keyframes glide { 50% { transform: translateY(-6px) rotate(-5deg); } }
+@keyframes trace { to { stroke-dashoffset: -150; } }
+@keyframes drift { to { transform: translate3d(18%, -5%, 0); } }
+
+@media (max-width: 970px) {
+  .talk { padding: 10px 16px; }
+}
+@media (max-width: 800px) {
+  .sky::before { top: auto; height: min(65svh,120vw); background-size: 100% 100%,108% 100%; mask-image: linear-gradient(transparent,#000 67%); }
+  .sky { background: linear-gradient(#92ccff, #b6e2ff 70%, #e9f6ff); }
+  .talk { padding: 9px 14px; }
+  .far-clouds i:nth-child(1) { width: 45%; top: 10%; left: -29%; opacity: .63; }
+  .far-clouds i:nth-child(2) { width: 42%; top: 44%; right: -21%; }
+  .far-clouds i:nth-child(3) { display: none; }
+  .near-clouds i:nth-child(1) { width: 59%; left: -40%; bottom: 10%; }
+  .near-clouds i:nth-child(2) { width: 55%; right: -30%; bottom: 3%; }
+  .near-clouds i:nth-child(3) { width: 70%; bottom: -7%; }
+  .air .flight-path { left: 2%; top: 49%; width: 22%; rotate: -10deg; }
+  .flight-trail { stroke-width: 4px; }
+}
+@media (max-width: 800px) and (max-height: 702px) {
+  .air .flight-path { top: 51.5%; }
+}
+@media (max-width: 360px) {
+  .air .flight-path { display: none; }
+}
+
+/* The same destinations are in the menu on narrow screens. */
+.mobile-stops, .route { display: none; }
+@media (min-width: 1100px) {
+  .route {
+    position: fixed; z-index: 3; display: grid; right: calc(4.5vw - 22px); top: 50%;
+    translate: 0 -50%; color: var(--muted); transition: color .25s;
+  }
+  .route::before {
+    content: ""; border-left: 1.5px dashed currentColor; opacity: .43;
+    position: absolute; inset: 25px auto 25px 50%;
+  }
+  .route svg {
+    position: absolute; top: 0; height: 50px; left: 9px; pointer-events: none;
+    filter: drop-shadow(1px 3px 2px #46341f25); transition: transform .62s var(--ease-out-expo);
+  }
+  .route a { position: relative; width: 44px; height: 50px; display: grid; place-items: center; }
+  .route a::before {
+    content: ""; background: currentColor; border-radius: 50%; width: 7px; aspect-ratio: 1;
+    transition: scale .3s;
+  }
+  .route a[aria-current]::before { scale: 0; }
+  .route a:hover:not([aria-current])::before { scale: 1.5; }
+  .route span {
+    position: absolute; white-space: nowrap; right: 100%; font-size: 14px;
+    font-weight: 660; padding: 6px 14px; border-radius: 999px; background: var(--ink); color: var(--inverse);
+    pointer-events: none; opacity: 0; transform: translateX(5px); transition: .2s;
+  }
+  .route a:is(:focus-visible,:hover) span { transform: none; opacity: 1; }
+}
+@media (max-width: 800px) {
+  .header.open nav { background: var(--paper); }
+  .header nav { max-height: calc(100dvh - 74px); overflow-y: auto; }
+  .mobile-stops { display: grid; padding-bottom: 10px; }
+  .header .mobile-stops a { padding-block: 8px; border: 0; font-size: 15px; }
+  .mobile-stops span { display: inline-block; font: 600 21px/1 var(--hand); color: var(--pencil); width: 40px; }
+}
+@media (max-width: 350px) {
+  .nav-wrap { gap: 5px; }
+  .talk { padding-inline: 9px; }
+  .menu-toggle { margin-right: -5px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* At rest all transforms are neutral. The paper plane travels faster than the horizon. */
+  .sky::before { translate: 0 calc(var(--altitude, 0px) * .15); }
+  .flight { translate: 0 calc(var(--altitude, 0px) * .115); }
+  .air .flight-path { translate: calc(var(--altitude, 0px) * .3) calc(var(--altitude, 0px) * -.46); }
+  .intro { translate: 0 calc(var(--altitude, 0px) * -.06); }
+  [data-parallax] { --pass: 0; --depth: min(8vw,110px); }
+  .glass { translate: 0 calc(var(--pass) * var(--depth) * .32); rotate: calc(var(--pass) * -7deg); }
+  .aside-icon { translate: 0 calc(var(--pass) * var(--depth) * -.6); }
+  .pointer { translate: calc(var(--pass) * -6vw) calc(var(--pass) * -4vw); }
+  .keycaps { translate: 0 calc(var(--pass) * var(--depth) * -.86); }
+  .airdrop { translate: 0 calc(var(--pass) * var(--depth) * .86); rotate: calc(var(--pass) * 10deg); }
+  .wisp-one { translate: calc(var(--pass) * 7vw) calc(var(--pass) * var(--depth) * -.72); }
+  .wisp-two { translate: calc(var(--pass) * -6vw) calc(var(--pass) * var(--depth) * -.92); }
+  .window { rotate: calc(var(--pass) * 6deg); translate: 0 calc(var(--pass) * 2.3cqw); }
+  .agency .window { rotate: calc(var(--pass) * -6deg); }
+  .mascot { translate: 0 calc(var(--pass) * -11cqw); }
+  .agency .mascot { translate: calc(var(--pass) * 5cqw) calc(var(--pass) * -13cqw); }
+  .flight-home .flight-path { translate: calc(var(--pass) * 5vw) calc(var(--pass) * -3vw); }
+  .ticket { rotate: calc(-6deg + var(--pass) * 10deg); translate: calc(var(--pass) * 6vw) 0; }
+  .album .prints { rotate: calc(var(--pass) * -8deg); translate: 0 calc(var(--pass) * var(--depth) * -.37); }
+  .portrait { rotate: calc(var(--pass) * 9deg); translate: 0 calc(var(--pass) * var(--depth) * .5); }
+  .postmark { translate: calc(var(--pass) * -1.7vw) calc(var(--pass) * -4vw); }
+}

@@ -1,84 +1,98 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import { navSections, profile } from "@/app/content/site";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { PaperPlane } from "./FlightPath";
+
+const links = ["Home", "Stories", "Timeline", "About"];
+const stops = [
+  ["aside", "Aside"],
+  ["work", "E-commerce"],
+  ["ventures", "Student ventures"],
+  ["fbla", "FBLA"],
+];
+
+export function Signature() {
+  return <svg width="81" height="56" viewBox="0 0 81 56" fill="none" aria-hidden="true">
+    <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <path strokeWidth="4.6" d="M39 12C56 -4 12 7 9 21c-2 9 31-2 27 9C32 41 -7 48 7 35c4-4 21-10 27-11"/>
+      <path strokeWidth="4" d="M52 25c3-9-15 0-14 8 1 7 14-9 16-13-8 20 6 8 12-2-12 24 10 5 12 3M68 10l2-3"/>
+      <path strokeWidth="3.1" d="M18 50C34 42 63 35 76 36"/>
+    </g>
+  </svg>;
+}
 
 export default function FloatingNav() {
-  const [activeSection, setActiveSection] = useState("");
-  const [scrolled, setScrolled] = useState(false);
-
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const [stop, setStop] = useState(0);
+  const [sticky, setSticky] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 24);
-
-      let current = "";
-      for (const section of navSections) {
-        const element = document.getElementById(section.id);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (
-            rect.top <= window.innerHeight / 2 &&
-            rect.bottom >= window.innerHeight / 2
-          ) {
-            current = section.id;
-            break;
-          }
-        }
+    if (!open) return;
+    function dismiss(e: PointerEvent) {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open]);
+  useEffect(() => {
+    const sections = links.map(link => document.getElementById(link.toLowerCase()));
+    const stories = stops.map(([id]) => document.getElementById(id));
+    function update() {
+      setSticky(scrollY > 36);
+      const current = sections.filter(el => el && el.getBoundingClientRect().top <= innerHeight / 3).pop();
+      if (current) setActive(current.id);
+      if (current?.id === "stories") {
+        const passed = stories.filter(el => el && el.getBoundingClientRect().top <= innerHeight / 2);
+        setStop(Math.max(0, passed.length - 1));
       }
-      setActiveSection(current);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-      className="fixed top-4 left-0 right-0 z-[999] flex justify-center px-4"
-    >
-      <nav
-        aria-label="Sections"
-        className={`glass-pill flex items-center gap-1 pl-4 pr-2 py-2 max-w-full transition-all duration-500 ${
-          scrolled ? "shadow-xl" : ""
-        }`}
-      >
-        <a
-          href="#hero"
-          className="font-display text-lg text-ink mr-2 md:mr-3 leading-none shrink-0 px-1"
-        >
-          Sai<span className="text-tangerine">.</span>
-          <span className="sr-only">Back to top</span>
-        </a>
-
-        <div className="hidden md:flex items-center gap-0.5 lg:gap-1">
-          {navSections.map((section) => (
-            <a
-              key={section.id}
-              href={`#${section.id}`}
-              aria-current={activeSection === section.id ? "true" : undefined}
-              className={`px-3 lg:px-3.5 py-2 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap ${
-                activeSection === section.id
-                  ? "bg-white/80 text-marmalade shadow-sm"
-                  : "text-cocoa hover:text-ink hover:bg-white/50"
-              }`}
-            >
-              {section.label}
-            </a>
-          ))}
+    <>
+      <header ref={header} className={`header${sticky ? " sticky-header" : ""}${open ? " open" : ""}`}
+        onKeyDown={e => {
+          if (e.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); }
+        }}
+        onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+        <div className="nav-wrap wrap">
+          <a href="#home" className="brand" onClick={() => setOpen(false)} aria-label="Sai Amartya, home"><Signature /></a>
+          <button ref={toggle} className="menu-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}
+            aria-controls="nav" onClick={() => setOpen(!open)}>
+            {open ? <X/> : <Menu/>}
+          </button>
+          <nav aria-label="Main" id="nav">
+            {links.map(link => <Fragment key={link}>
+              <a href={`#${link.toLowerCase()}`} onClick={() => setOpen(false)}
+                aria-current={active === link.toLowerCase() ? "location" : undefined}>{link}</a>
+              {link === "Stories" && <div className="mobile-stops">
+                {stops.map(([id, name]) => <a href={`#${id}`} key={id} onClick={() => setOpen(false)}>
+                  <span aria-hidden="true">↳</span>{name}
+                </a>)}
+              </div>}
+            </Fragment>)}
+          </nav>
+          <a className="talk" href="#contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={18} /></a>
         </div>
-
-        <a
-          href={`mailto:${profile.email}`}
-          className="btn btn-sunrise !px-4 !py-2 text-sm ml-2 shrink-0"
-        >
-          Say hello
-        </a>
-      </nav>
-    </motion.header>
+      </header>
+      {active === "stories" && <nav aria-label="Jump to a story" className="route">
+        <svg width="26" height="25" viewBox="209 0 105 78" aria-hidden="true" style={{ transform: `translateY(${stop * 100}%)` }}>
+          <PaperPlane/>
+        </svg>
+        {stops.map(([id, name], i) => <a key={id} href={`#${id}`} aria-label={name} aria-current={stop === i ? "location" : undefined}>
+          <span>{name}</span>
+        </a>)}
+      </nav>}
+    </>
   );
 }
