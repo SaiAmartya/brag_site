@@ -43,13 +43,8 @@ export type Entry = {
 
 export const timeline: Entry[] = [
   {
-    id: "wandduel", when: "Sep 2026", title: "Hack the North", detail: "Wandduel",
-    description: "At Hack the North we turned the conference badge into a game controller. In Wandduel you cast a spell with a gesture and your voice. A phone works as a wand, too.",
-    href: "https://github.com/SaiAmartya/wandduel", link: "See how it works",
-  },
-  {
     id: "aside-intern", when: "Aug 2026", title: "Aside (YC F25)", detail: "Engineering intern",
-    description: "I started as a software engineering intern, then continued part-time. I build Context Awareness for the Aside browser.",
+    description: "I joined Aside as a software engineering intern and stayed on part-time to build AI agents. One feature I built, Context Awareness, helps Aside pick up where you left off across browser tabs and desktop apps.",
     href: profile.aside, link: "Visit Aside",
   },
   {

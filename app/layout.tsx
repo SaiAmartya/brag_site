@@ -3,7 +3,7 @@ import "./globals.css";
 
 const title = "Sai Amartya — Software & entrepreneurship";
 const description =
-  "I’m Sai Amartya, an IB student and Software Engineer at Aside (YC F25). I build Context Awareness. Explore my work on TidalTasks, High Agency and e-commerce.";
+  "I’m Sai Amartya, an IB student and Software Engineer building frontier agentic AI at Aside (YC F25). Explore my work on TidalTasks, High Agency and e-commerce.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://saiamartya.vercel.app"),

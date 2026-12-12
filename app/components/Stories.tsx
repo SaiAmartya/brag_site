@@ -23,9 +23,9 @@ export default function Stories() {
     <section id="aside" className="spread aside-story" aria-labelledby="aside-title">
       <div className="prose" id="building">
         <h2 id="aside-title">Achieving AGI <br/>at <Marker>Aside</Marker> <small>(YC F25)</small></h2>
-        <p>I build <strong>Context Awareness</strong> at Aside. Even after you’ve closed a dozen tabs, you can ask, “Which paper was I reading when I wrote these notes?”</p>
-        <p>When you opt in, Aside builds an encrypted timeline of your work across browser tabs and desktop apps. The timeline stays on your computer, and you choose which sites and apps to leave out.</p>
-        <Source href={profile.context}>How Context Awareness works</Source>
+        <p>The agentic browser that finishes the work other agents can’t. Aside signs in and works across your email, dashboards, and internal tools.</p>
+        <p>I build <strong>frontier agentic AI</strong> at Aside. I work on everything from the browser interface to the systems that power our agents.</p>
+        <Source href={profile.context}>I built Context Awareness</Source>
       </div>
       <AsideArt/>
     </section>
